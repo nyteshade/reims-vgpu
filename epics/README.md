@@ -28,7 +28,7 @@ same change.
 | [windows-arm64-tcg](windows-arm64-tcg.md) | arm64 macOS guests on Windows under TCG | done-pending-landing | p0 |
 | [restore-on-windows](restore-on-windows.md) | reims-restore on Windows: flush and sparse disks | done | p0 |
 | [landing](landing.md) | Land the branch: install, boot check, fast-forward, push | in-progress | p0 |
-| [installer-build-hang](installer-build-hang.md) | install-ctl.sh's build hung in metal2vulkan-runtime | in-progress | p1 |
+| [installer-build-hang](installer-build-hang.md) | install-ctl.sh's build hung in metal2vulkan-runtime | open | p1 |
 | [boot-bar-hang](boot-bar-hang.md) | A post-EACS boot stuck on the boot bar for 80 min | open | p1 |
 | [tcg-performance](tcg-performance.md) | Making arm64 guests faster under TCG | in-progress | p1 |
 | [stela-measurement](stela-measurement.md) | Measure Stela (Northwood) against TCG | blocked | p2 |

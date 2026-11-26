@@ -27,15 +27,14 @@ use_when:
   - cleaning up after the night's work
 checks:
   branch pushed to fork: "pass: nyteshade/reims-vgpu steelbrain/windows-arm64-tcg at 5cb3b7814 (before the epics commit)"
-  install-ctl.sh --yes from the worktree: "pending: hung once (installer-build-hang)"
-  boot through installed reims-ctl: "pending"
+  install-ctl.sh --yes from the worktree: 'pass: second run, exit 0 at 12:18 (C:\reims-vgpu-wt\install2.log); the first run stalled (installer-build-hang)'
+  boot through installed reims-ctl: 'pass: gg with -snapshot through gg''s extra args, first frame at 112 s, Setup Assistant, no fatal line; extra args cleared after'
   master fast-forwarded in C:\\reims-vgpu: "pending"
   master pushed to fork: "pending"
 artifacts:
   - "C:\\reims-vgpu-wt\\install.log: the hung install's log"
-blockers:
-  - "installer-build-hang: the install never finished, so there is no installed qemu-system-aarch64.exe to boot through reims-ctl"
-next_action: 'When the second install (installer-build-hang, C:\reims-vgpu-wt\install2.log) ends with exit=0: reims-ctl start gg, QMP screendumps until WindowServer''s first frame, no fatal line; then the Steps below from 4.'
+blockers: []
+next_action: 'Steps 4 and 5: fast-forward C:\reims-vgpu master to the branch, push master and the branch to the fork, then re-record the install against C:\reims-vgpu.'
 decisions_needed: []
 ---
 
@@ -63,7 +62,12 @@ decisions_needed: []
    `reims-vgpu: fatal` must not appear in the VM's `qemu.log`.
 4. `git -C C:\reims-vgpu merge --ff-only steelbrain/windows-arm64-tcg`,
    then `git push fork master` and `git push fork steelbrain/windows-arm64-tcg`.
-5. Clean up: `C:\reims-vgpu-wt\fake-*.img`, `fake-bios.bin`; the hand QEMU build
+5. The install records the checkout it was built from, which was the
+   worktree; `reims-ctl update` follows it. Once master holds the branch,
+   record `C:\reims-vgpu` instead, with the commit actually built:
+   `reims-ctl __record-install --repo C:\reims-vgpu --qemu <the installed qemu dir> --commit 5cb3b7814 --shell C:\msys64\usr\bin\bash.exe`
+   (the installer's last step, `scripts/install-ctl.sh`).
+6. Clean up: `C:\reims-vgpu-wt\fake-*.img`, `fake-bios.bin`; the hand QEMU build
    once the installed one boots; the Northwood images in WSL `~/nw/vm`
    (26 GiB) once stela-measurement is settled. Keep logs.
 
@@ -73,3 +77,7 @@ decisions_needed: []
 - Boot timings (windows-arm64-tcg's "Measured").
 - The older test failure (restore-on-windows).
 - What is unresolved: boot-bar-hang, installer-build-hang, tcg-performance.
+
+## Log
+
+- 2026-11-26 12:18: second install passed; 12:19-12:24: check boot of gg through the installed reims-ctl passed.

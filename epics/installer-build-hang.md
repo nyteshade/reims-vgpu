@@ -2,7 +2,7 @@
 id: installer-build-hang
 title: install-ctl.sh's build hung in metal2vulkan-runtime
 kind: epic
-status: in-progress
+status: open
 priority: p1
 created: 2026-11-26
 updated: 2026-11-26
@@ -28,13 +28,13 @@ use_when:
   - an install or release build of the library stalls on one crate
   - retrying the install for the landing epic
 checks:
-  first install (dev-env sourced): "fail: rustc on metal2vulkan-runtime ran 01:30 to about 11:40, ~38,500 CPU-s at 1 core, never finished"
-  second install (as users run it, no dev-env): "pending: started 2026-11-26 about 12:00, log C:\\reims-vgpu-wt\\install2.log"
+  first install (dev-env sourced): "fail: one rustc (pid 66988) ran 01:30 to about 11:40, ~38,500 CPU-s at 1 core; the crate is unknown (see Second run)"
+  second install (as users run it, no dev-env): 'pass for the library: reims-vgpu-c release in 56.09 s (C:\reims-vgpu-wt\install2.log)'
 artifacts:
   - "C:\\reims-vgpu-wt\\install.log: first run; its last line is 'Compiling metal2vulkan-runtime'"
   - "C:\\reims-vgpu-wt\\install2.log: second run"
 blockers: []
-next_action: "Watch install2.log. If metal2vulkan-runtime is still compiling after 60 min with rustc at ~1 core, stop it (by pid) and retry with the parallel front end off for that crate (see Hypotheses)."
+next_action: "None until it recurs. If a release build stalls again (one rustc at about 1 core, little memory, no new log line for 30 min): note the crate and pid, dump the rustc process if a tool is at hand, then retry with CARGO_PROFILE_RELEASE_RUSTFLAGS=-Zthreads=1 to test hypothesis 1."
 decisions_needed: []
 ---
 
@@ -77,8 +77,23 @@ If (1) holds, the fix belongs in `.cargo/config.toml` or the installer
 (AGENTS.md: rustc is nightly-2026-11-03 for the parallel front end), and
 it's worth a `docs/lessons.md` entry.
 
+## Second run (measured, 2026-11-26 12:13)
+
+The same command without sourcing `dev-env.sh` built the library's release
+in 56.09 s, compiling only the workspace crates and reusing the metal2vulkan
+crates' outputs from the first run. On this host `dev-env.sh` only unsets
+`CARGO_INCREMENTAL` and `KACHE_ADAPTIVE_INCREMENTAL` (no kache), so the inputs
+were the same: the first run's stall was intermittent. Which crate the stalled
+rustc was compiling is **unknown**: the first log's last four `Compiling`
+lines were reims-vgpu-vulkan and the three metal2vulkan crates, and the
+metal2vulkan outputs exist (all stamped 01:30, in Cargo's
+`release/build/<crate>/<hash>/out/` layout). Hypothesis 1, a livelock in the
+parallel front end, fits an intermittent stall best; 2 and 3 don't explain
+10 hours against 56 seconds.
+
 ## Log
 
 - 2026-11-26 ~11:40: stopped the first install (TaskStop, then its cargo pids
   3548 and 56764; rustc 66988 had already exited).
 - 2026-11-26 ~12:00: second install started without dev-env.
+- 2026-11-26 12:16: second install's library build done in 56 s; the stall did not recur.

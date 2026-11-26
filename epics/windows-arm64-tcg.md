@@ -49,8 +49,8 @@ checks:
   clippy --target x86_64-pc-windows-gnullvm on a Mac: "n/a: built and tested natively on Windows instead"
   QEMU aarch64 build with the device: "pass: hand build in C:\\reims-vgpu-wt\\qemu-build-aarch64"
   realize paused (-S): "pass"
-  install-ctl.sh install: "pending: see installer-build-hang"
-  VM boot through installed reims-ctl: "pending: see landing"
+  install-ctl.sh install: 'pass: 2026-11-26 12:13-12:18, exit 0, both QEMU binaries (C:\reims-vgpu-wt\install2.log); reims-ctl doctor all ok'
+  VM boot through installed reims-ctl: 'pass: 2026-11-26 12:19, gg with -snapshot, WindowServer''s first frame at 112 s, Setup Assistant''s greeting, no fatal line (C:\reims-vgpu-wt\landing\)'
 artifacts:
   - "C:\\reims-vgpu-wt\\qemu-build-aarch64: hand-configured aarch64-softmmu build (build-qemu-aarch64.sh), used for every boot so far"
   - "C:\\reims-vgpu-wt\\create-gg.log: reims-ctl create gg --ipsw latest"
@@ -117,3 +117,4 @@ buffers and 6,000 display flips by Setup Assistant.
 - 2026-11-26 03:57: Setup Assistant on screen (boot3).
 - 2026-11-26: docs commit 5cb3b7814; branch pushed to the fork.
 - 2026-11-26: the user used gg; they find it slow (see tcg-performance).
+- 2026-11-26 12:24: install and boot through the installed reims-ctl passed (landing).
