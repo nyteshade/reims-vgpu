@@ -1776,7 +1776,7 @@ impl App {
     }
 
     /// The form of a new VM, or, where the host runs VMs of two profiles (x86-64 and arm64 VMs on
-    /// x86-64 Linux), first the choice of one.
+    /// x86-64 Linux and Windows), first the choice of one.
     fn open_create(&mut self) {
         let host = self.host;
         let profiles = Profile::supported_on(host);
@@ -3020,8 +3020,9 @@ of its own. A VM runs reims-vgpu's own GPU device unless its settings choose ano
               Esc closes it meanwhile, and it opens again if the create fails. On an arm64
               Mac or arm64 Linux, it makes an arm64 VM: from the current macOS, which
               reims-ctl downloads from Apple (about 25 GB) and keeps for the next, or an IPSW
-              you have, restored onto its new disk. On x86-64 Linux, which runs both, it asks
-              which first; there an arm64 VM is emulated by TCG, several times slower
+              you have, restored onto its new disk. On x86-64 Linux and Windows, which run
+              both, it asks which first; there an arm64 VM is emulated by TCG, several times
+              slower
   s           start it
   x           stop it: the guest is asked to shut down, and powered off if it has not
               when its shutdown timeout ends (edit e to change it)
@@ -3678,7 +3679,7 @@ mod tests {
         assert_eq!(form(&app).choice("source"), "latest");
     }
 
-    /// On x86-64 Linux, which runs x86-64 VMs and arm64 ones, n asks which to make: x86-64 opens
+    /// On x86-64 Linux (and Windows), which runs x86-64 VMs and arm64 ones, n asks which to make: x86-64 opens
     /// its form, and arm64 the form of an arm64 VM restored from an IPSW, as on an arm64 host,
     /// whose create makes an arm64 VM. An arm64 Mac, with one profile, opens its form at once.
     #[test]

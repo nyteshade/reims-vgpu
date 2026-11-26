@@ -351,12 +351,12 @@ fn create_examples_on(host: Host) -> String {
     # Or with the OpenCore image it booted from, copied, which keeps its Mac too
     reims-ctl create mac --disk {disk} --opencore {opencore}
 
-  An arm64 guest on an arm64 Mac, arm64 Linux or x86-64 Linux:
+  An arm64 guest on an arm64 Mac, arm64 Linux, or Linux or Windows on x86-64:
 
     # Download the current macOS's IPSW from Apple (about 25 GB, kept for the next VM; a
     # stopped download continues), restore it onto a new 128G disk, with tickets Apple
-    # signs for the VM, and start it. On x86-64 Linux the VM runs emulated (QEMU's TCG),
-    # far slower than on an arm64 host
+    # signs for the VM, and start it. On x86-64 Linux and Windows the VM runs emulated
+    # (QEMU's TCG), far slower than on an arm64 host
     reims-ctl create mac --ipsw latest --start
 
     # An IPSW of your own, read where it is: Apple offers only the current macOS to download.
@@ -478,8 +478,8 @@ pub struct CreateArgs {
     /// image's BaseSystem.img, or a DMG, converted to a raw image in the VM's directory
     #[arg(long)]
     pub installer: Option<PathBuf>,
-    /// On an arm64 Mac, arm64 Linux or x86-64 Linux: the IPSW to restore an arm64 VM's macOS
-    /// from: latest,
+    /// On an arm64 Mac, arm64 Linux, or Linux or Windows on x86-64: the IPSW to restore an arm64
+    /// VM's macOS from: latest,
     /// the current macOS, downloaded from Apple once and kept (reims-ctl downloads lists it),
     /// or an IPSW's path, read where it is. The VM needs one boot, which makes its Data volume,
     /// and then `reims-restore finish-eacs DIR`
@@ -2193,7 +2193,9 @@ mod tests {
                 "{e}"
             );
             assert!(
-                e.contains("An arm64 guest on an arm64 Mac, arm64 Linux or x86-64 Linux:"),
+                e.contains(
+                    "An arm64 guest on an arm64 Mac, arm64 Linux, or Linux or Windows on x86-64:"
+                ),
                 "{e}"
             );
         }

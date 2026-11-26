@@ -16,8 +16,8 @@
 //! (restore.rs), with the auxiliary storage and ECID the restore leaves beside it, on reims-vgpu's
 //! own device. Its IPSW is found, and downloaded where it isn't here (ipsw.rs), before its
 //! directory is made; the restore checks the space it writes before it writes anything. An IPSW
-//! makes an arm64 VM on any host that runs one, so on Linux on x86-64, whose default is an x86-64
-//! VM, `--ipsw` picks it.
+//! makes an arm64 VM on any host that runs one, so on Linux and Windows on x86-64, whose default
+//! is an x86-64 VM, `--ipsw` picks it.
 
 use crate::copy;
 use crate::host::{Host, Profile};
