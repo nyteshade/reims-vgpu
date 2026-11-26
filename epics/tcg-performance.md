@@ -31,6 +31,7 @@ use_when:
 checks:
   pauth-impdef A/B: "done: no gain (118 s default vs 139 s impdef to WindowServer's first frame)"
   tb-size: "not needed: TB flush count 0, 13% of 1 GiB used"
+  vCPU count A/B: "done: 4 vCPUs 119 s, 8 vCPUs 114-139 s, 16 vCPUs hung (boot-bar-hang)"
   QEMU build optimisation: "ok: meson optimization=2, debug info only"
 artifacts:
   - "C:\\reims-vgpu-wt\\bench.sh: bench.sh LABEL CPU [ACCEL_SUFFIX]: boots gg on snapshot overlays (gg's disk untouched), prints seconds to kernel entry and to WindowServer's first present, screendumps 120 s later, stops"
@@ -38,7 +39,7 @@ artifacts:
   - "C:\\reims-vgpu-wt\\bench\\: per-run qemu.log, serial.log, end.png; tcgv-timed.log"
   - "C:\\reims-vgpu-wt\\tools\\qmp.py: QMP client; qmp.py PORT shot PATH, or qmp.py PORT CMD [JSON]"
 blockers: []
-next_action: "A/B the vCPU count (-smp 4, 8, 16) and Windows power throttling of QEMU's vCPU threads with bench.sh, one run at a time on an idle host."
+next_action: "A/B Windows power throttling of QEMU's vCPU threads (window in front vs not) with bench.sh, one run at a time on an idle host; then measure the desktop (app launch time), not only boot."
 decisions_needed: []
 ---
 
@@ -51,6 +52,12 @@ decisions_needed: []
 | base (`-cpu max`) | 7 s | 118 s |
 | impdef (`-cpu max,pauth-impdef=on`) | 6 s | 139 s |
 | tcgv (`-cpu max`, verbose, serial) | 7 s | 114 s |
+| smp16 (`-smp 16`) | 7 s | none in 1,500 s: the boot-bar hang (boot-bar-hang) |
+| smp4 (`-smp 4`) | 6 s | 119 s |
+
+So to WindowServer's first frame, 4 and 8 vCPUs are the same within the
+spread (most of boot is one CPU's work), and 16 hung. The vCPU count is no
+lever for boot; whether 4 vs 8 matters at the desktop is **unknown**.
 
 The guest's GPU work is on the RTX 4090 (windows-arm64-tcg, "Measured"); the
 slowness is the emulated CPU.
