@@ -16,9 +16,9 @@ without the Apple paravirtualized GPU it once had, builds again in an
 firmware ("arm64 guests", below). `reims-ctl` makes an arm64 VM by
 restoring macOS from an IPSW onto its disk (`crates/reims-restore`), and
 starts it on `vmapple`: under HVF on an arm64 Mac, under KVM on arm64
-Linux, and under TCG on x86-64 Linux. `scripts/install-ctl.sh` builds the
-`qemu-system-aarch64` it runs on each of those hosts, beside
-`qemu-system-x86_64` on x86-64 Linux. Each VM needs one boot before it is
+Linux, and under TCG on x86-64 Linux and Windows. `scripts/install-ctl.sh`
+builds the `qemu-system-aarch64` it runs on each of those hosts, beside
+`qemu-system-x86_64` on x86-64 Linux and Windows. Each VM needs one boot before it is
 ready: macOS makes its Data volume at its first boot and resets the VM, and
 `reims-restore finish-eacs DIR` then makes it bootable for Setup Assistant
 (`crates/reims-restore/docs/design.md`, "The Data volume, by EACS").
@@ -2543,14 +2543,15 @@ one ("arm64 guests: the boot check of our configuration", below), with:
   beside its disks.
 
 Its accelerator is the host's: `hvf,kernel-irqchip=on` on an arm64 Mac,
-`kvm` on arm64 Linux, and `tcg,thread=multi` on x86-64 Linux. On Linux the
-guest's RAM is a shared memfd. Under HVF the machine asks for 40 bits of
+`kvm` on arm64 Linux, and `tcg,thread=multi` on x86-64 Linux and Windows. On
+Linux the guest's RAM is a shared memfd, and on Windows a shared section
+(`memory-backend-ram,share=on`), committed whole at the start as an x86-64
+VM's is. Under HVF the machine asks for 40 bits of
 guest physical address, which macOS's kernel maps (its `TCR_EL1.IPS` is 40
 bits, read from xnu's source), or for the host's most where that is fewer; HVF's default is 36, and
 the guest reads the size as its `ID_AA64MMFR0_EL1.PARange`. Under KVM the
 VM has KVM's largest IPA size, and under TCG the `max` CPU's `PARange` is 52
-bits. Windows runs no arm64 VM: its QEMU is built
-for x86-64 guests alone. `scripts/install-ctl.sh` builds that
+bits. `scripts/install-ctl.sh` builds that
 `qemu-system-aarch64` with `--enable-gnutls`, since vmapple's AES engine
 needs a crypto library, and on a Mac with `--enable-hvf`, signing it with
 HVF's entitlement.
@@ -2597,6 +2598,25 @@ Ambrosia 0.1.3) in a Fedora 45 container that has the host's `/dev/kvm`,
   replaced` line was not read; `Expect` stops a boot whose patch replaced
   any other number.
 - `check-boot.sh -k` has not run: its guest probes build on a Mac.
+
+**Measured** 2026-11-26 under TCG on Windows 11 Pro (build 26300) on a
+Ryzen 9 9950X (16 cores, 32 threads, 190 GiB) with an RTX 4090 (driver
+621.24), QEMU's `aarch64-softmmu` built in MSYS2's CLANG64 from this tree
+(`3c3e6f1f6`, Ambrosia 0.1.3), the VM given 8 CPUs and 32 GiB:
+- `reims-ctl create gg --ipsw latest` restored macOS 27.2.1 (26B131). Its
+  disks are sparse files on NTFS, about 25 GiB on disk of their 256 GiB
+  length. Its first boot made the Data volume by EACS and reset the VM 4 min
+  55 s after QEMU started, with no `reims-vgpu: fatal` line.
+- After `reims-restore finish-eacs`, one start showed Ambrosia's console and
+  the kernel's progress bar at half and never changed for 80 minutes: the
+  display never showed an IOSurface, though the device had run 6882 command
+  buffers by 14 min, and the guest's vCPUs were then mostly in the kernel's
+  idle loop. That start shared the host with a release build of the library. **Unknown** why; the next start did not repeat it.
+- The next start, the same disk with `-v serial=3 debug=0x8` in its boot-args
+  (the bundle's `BootArgs`) and the kernel's log on the serial port, showed
+  the wallpaper from WindowServer within 3 min 5 s of QEMU's start, the
+  greeting after it, and Setup Assistant's Language page by 5 min 38 s, with
+  no `reims-vgpu: fatal` line.
 
 ### arm64 guests: the device on Ambrosia
 

@@ -37,8 +37,8 @@ kernel, and `reims-ctl doctor` shows the kernel it found.
 
 arm64 macOS 14 to 27 runs on QEMU too, with Ambrosia, our own arm64 firmware, and the same virtual
 GPU. On an Apple silicon Mac it runs under HVF, macOS's hypervisor, and on arm64 Linux under KVM.
-An x86-64 Linux host runs arm64 VMs as well, with QEMU emulating the CPU (TCG), which is much
-slower; we've checked macOS 14, 15 and 26 that way. `reims-ctl` makes an arm64 VM by restoring
+An x86-64 Linux or Windows host runs arm64 VMs as well, with QEMU emulating the CPU (TCG), which
+is much slower; we've checked macOS 14, 15 and 26 that way on Linux, and 27 on Windows. `reims-ctl` makes an arm64 VM by restoring
 macOS from an IPSW, Apple's restore image, onto a new disk, and boots it with Ambrosia, which adds
 our drivers to the guest as it starts. [docs/qemu.md](docs/qemu.md), "arm64 guests", has the
 details.
@@ -129,7 +129,7 @@ encode, so the guest encodes video in software there.
    `--installer` takes an installer of your own.
 
    An arm64 VM comes from an IPSW instead. On a Mac or arm64 Linux that's what `create` makes; on
-   x86-64 Linux, `--ipsw` asks for one:
+   x86-64 Linux or Windows, `--ipsw` asks for one:
 
    ```sh
    reims-ctl create mac --ipsw latest --start   # downloads the current macOS's IPSW, about 25 GB
@@ -236,7 +236,7 @@ library, which runs it on Vulkan through [`metal2vulkan`](https://github.com/ste
 and draws the guest's display into a window of its own. On a Mac the library runs on Vulkan too,
 on Mesa's KosmicKrisp driver rather than on Metal, and the guest's side is built there. x86-64 VMs
 run on Linux and Windows hosts, and arm64 VMs under HVF on Apple silicon Macs, under KVM on arm64
-Linux and under TCG on x86-64 Linux ([docs/qemu.md](docs/qemu.md), "arm64 guests").
+Linux and under TCG on x86-64 Linux and Windows ([docs/qemu.md](docs/qemu.md), "arm64 guests").
 
 The library's C API (`crates/reims-vgpu-c/include/reims_vgpu.h`, specified in
 [docs/api.md](docs/api.md)) is its interface to QEMU: `cargo xtask dist` writes the library, the
