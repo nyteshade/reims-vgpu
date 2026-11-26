@@ -475,6 +475,7 @@ impl Files {
         for (name, size) in [(DISK, disk_size), (AUX_TRIMMED, AUX_SIZE)] {
             let p = self.part(name);
             let f = File::create(&p).with_context(|| format!("make {}", p.display()))?;
+            crate::sys::make_sparse(&f).with_context(|| format!("make {} sparse", p.display()))?;
             f.set_len(size)
                 .with_context(|| format!("size {} to {size} bytes", p.display()))?;
         }
@@ -630,6 +631,7 @@ fn clone_file(from: &Path, to: &Path) -> bool {
 fn copy_sparse(from: &File, at: u64, len: u64, to: &Path, to_at: u64) -> Result<()> {
     use reims_apfs::file_at::FileAt as _;
     let out = File::create(to).with_context(|| format!("make {}", to.display()))?;
+    crate::sys::make_sparse(&out).with_context(|| format!("make {} sparse", to.display()))?;
     out.set_len(to_at + len)?;
     let mut buf = vec![0u8; 1 << 20];
     let mut done = 0;

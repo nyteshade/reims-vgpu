@@ -22,3 +22,9 @@ pub fn free_space(dir: &Path) -> Result<u64> {
 pub fn allocated(m: &std::fs::Metadata) -> u64 {
     m.blocks() * 512
 }
+
+/// Makes the new, empty file `f` sparse, so its length takes no space until it is written: a
+/// file on macOS's and Linux's file systems is sparse already.
+pub fn make_sparse(_f: &std::fs::File) -> std::io::Result<()> {
+    Ok(())
+}
