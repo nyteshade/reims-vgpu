@@ -2,14 +2,15 @@
 id: landing
 title: "Land the branch: install, boot check, fast-forward, push"
 kind: epic
-status: in-progress
+status: done
 priority: p0
 created: 2026-11-26
 updated: 2026-11-26
 owner: claude
 branch: steelbrain/windows-arm64-tcg
 worktree: C:\reims-vgpu-wt\win-arm64
-commits: []
+commits:
+  - "fc0bebce9: :memo: Record the install and the boot check through it [ci skip]"
 components:
   - scripts/install-ctl.sh
 hosts:
@@ -26,16 +27,19 @@ use_when:
   - merging the branch or pushing to the fork
   - cleaning up after the night's work
 checks:
-  branch pushed to fork: "pass: nyteshade/reims-vgpu steelbrain/windows-arm64-tcg at 5cb3b7814 (before the epics commit)"
+  branch pushed to fork: "pass: nyteshade/reims-vgpu steelbrain/windows-arm64-tcg at fc0bebce9"
   install-ctl.sh --yes from the worktree: 'pass: second run, exit 0 at 12:18 (C:\reims-vgpu-wt\install2.log); the first run stalled (installer-build-hang)'
   boot through installed reims-ctl: 'pass: gg with -snapshot through gg''s extra args, first frame at 112 s, Setup Assistant, no fatal line; extra args cleared after'
-  master fast-forwarded in C:\\reims-vgpu: "pending"
-  master pushed to fork: "pending"
+  master fast-forwarded in C:\reims-vgpu: "pass: f1c518d31 to fc0bebce9, ff-only; the user's uncommitted Cargo.lock change kept"
+  master pushed to fork: "pass: fork master at fc0bebce9; origin (steelbrain) untouched"
+  install re-recorded against C:\reims-vgpu: "pass: reims-ctl doctor says checkout C:\\reims-vgpu at 5cb3b7814, following the stable channel (master)"
+  cleanup: "pass: fake images, realize-paused.sh and the hand QEMU build (1.1 GB) removed; bench scripts use the installed QEMU"
 artifacts:
   - "C:\\reims-vgpu-wt\\install.log: the hung install's log"
 blockers: []
-next_action: 'Steps 4 and 5: fast-forward C:\reims-vgpu master to the branch, push master and the branch to the fork, then re-record the install against C:\reims-vgpu.'
-decisions_needed: []
+next_action: 'None for landing. Later work goes on in the worktree (branch steelbrain/windows-arm64-tcg, equal to master at fc0bebce9) and is fast-forwarded the same way.'
+decisions_needed:
+  - 'C:\reims-vgpu master tracks origin/master (steelbrain) and is ahead of it, so reims-ctl update stops at the next upstream commit (install-ctl.sh merges --ff-only). Track fork/master and sync the fork from upstream when wanted, or rebase onto upstream each time?'
 ---
 
 # Land the branch
@@ -81,3 +85,4 @@ decisions_needed: []
 ## Log
 
 - 2026-11-26 12:18: second install passed; 12:19-12:24: check boot of gg through the installed reims-ctl passed.
+- 2026-11-26 12:30: master fast-forwarded to fc0bebce9 and pushed to the fork with the branch; install re-recorded against C:\reims-vgpu; cleanup done.

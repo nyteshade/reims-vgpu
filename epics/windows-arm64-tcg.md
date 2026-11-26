@@ -2,7 +2,7 @@
 id: windows-arm64-tcg
 title: arm64 macOS guests on Windows under TCG
 kind: epic
-status: done-pending-landing
+status: done
 priority: p0
 created: 2026-11-25
 updated: 2026-11-26
@@ -47,18 +47,18 @@ checks:
   reims-ctl cargo test: "pass: 267 tests on Windows (CLANG64)"
   reims-ctl fmt and clippy --all-targets: "pass"
   clippy --target x86_64-pc-windows-gnullvm on a Mac: "n/a: built and tested natively on Windows instead"
-  QEMU aarch64 build with the device: "pass: hand build in C:\\reims-vgpu-wt\\qemu-build-aarch64"
+  QEMU aarch64 build with the device: "pass: by hand first (since removed), then install-ctl.sh's"
   realize paused (-S): "pass"
   install-ctl.sh install: 'pass: 2026-11-26 12:13-12:18, exit 0, both QEMU binaries (C:\reims-vgpu-wt\install2.log); reims-ctl doctor all ok'
   VM boot through installed reims-ctl: 'pass: 2026-11-26 12:19, gg with -snapshot, WindowServer''s first frame at 112 s, Setup Assistant''s greeting, no fatal line (C:\reims-vgpu-wt\landing\)'
 artifacts:
-  - "C:\\reims-vgpu-wt\\qemu-build-aarch64: hand-configured aarch64-softmmu build (build-qemu-aarch64.sh), used for every boot so far"
+  - 'C:\reims-vgpu-wt\build-qemu-aarch64.sh: how the hand build was configured (the build was removed once the installed QEMU booted)'
   - "C:\\reims-vgpu-wt\\create-gg.log: reims-ctl create gg --ipsw latest"
   - "C:\\reims-vgpu-wt\\boot3\\: the boot that reached Setup Assistant (screendumps s01-s12, qemu.log, serial.log with -v serial=3)"
   - "C:\\reims-vgpu-wt\\boot3.sh: that boot's QEMU command, outside reims-ctl"
   - "%USERPROFILE%\\.local\\share\\reims-ctl\\vms\\gg: the VM (8 CPUs, 32 GiB, macOS 27.2.1 26B131); the user has used it"
 blockers: []
-next_action: "Nothing in this epic; it lands through the landing epic."
+next_action: "None: landed on master at fc0bebce9."
 decisions_needed: []
 ---
 
