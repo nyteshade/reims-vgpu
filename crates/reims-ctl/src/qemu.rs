@@ -537,12 +537,21 @@ fn vmapple(vm: &Vm, ctx: &Ctx, a: &mut Vec<String>) -> Result<()> {
     let mut machine = format!("vmapple,uuid=0x{:016x}", v.ecid);
     if c.profile.memfd_ram(ctx.host) {
         machine.push_str(",memory-backend=ram,dump-guest-core=off");
+    } else if c.profile.section_ram(ctx.host) {
+        machine.push_str(",memory-backend=ram");
     }
     push(&["-machine", &machine, "-m", &mem]);
     if c.profile.memfd_ram(ctx.host) {
         push(&[
             "-object",
             &format!("memory-backend-memfd,id=ram,size={mem},share=on"),
+        ]);
+    } else if c.profile.section_ram(ctx.host) {
+        // A pagefile-backed section in reims-vgpu's QEMU on Windows (the profile's section_ram),
+        // as the x86-64 machine's.
+        push(&[
+            "-object",
+            &format!("memory-backend-ram,id=ram,size={mem},share=on"),
         ]);
     }
     push(&["-smp", &c.cpus.to_string()]);
@@ -952,6 +961,33 @@ mod tests {
                 "memory-backend-memfd,id=ram,size=8192M,share=on",
             ],
             true,
+        );
+        assert_eq!(unix_paths(&inv.args), want);
+    }
+
+    /// An arm64 VM on a Windows host: vmapple under TCG, a thread for each vCPU, in RAM of a shared
+    /// section of QEMU's RAM backend, which the library on Windows needs, without
+    /// `dump-guest-core=off`, which QEMU on Windows refuses, and without the xHCI ports a Linux
+    /// host gives its USB devices.
+    #[test]
+    fn arm64_on_windows_runs_on_tcg_in_shared_ram() {
+        let windows = Host {
+            os: Os::Windows,
+            arch: Arch::X86_64,
+        };
+        let inv = invocation(&arm64_vm(), &arm64_ctx(windows)).unwrap();
+        let want = arm64_command_line(
+            &[
+                "-accel",
+                "tcg,thread=multi",
+                "-machine",
+                "vmapple,uuid=0x9e35f01edc0c5536,memory-backend=ram",
+                "-m",
+                "8192M",
+                "-object",
+                "memory-backend-ram,id=ram,size=8192M,share=on",
+            ],
+            false,
         );
         assert_eq!(unix_paths(&inv.args), want);
     }

@@ -53,8 +53,7 @@ impl Kext {
 }
 
 // What build.rs embeds: the sets, `SET` and `SET_ARM64E`, each None where the checkout it was
-// built from had none, and `AMBROSIA_MODULE`, None where clang could not build it; for Windows,
-// neither `SET_ARM64E` nor `AMBROSIA_MODULE`.
+// built from had none, and `AMBROSIA_MODULE`, None where clang could not build it.
 include!(concat!(env!("OUT_DIR"), "/set.rs"));
 
 /// The config.plist of the device's bundle for Ambrosia, `firmware/ambrosia/config.plist`: it
@@ -834,18 +833,9 @@ mod tests {
         );
     }
 
-    /// A reims-ctl for Windows, which runs no arm64 VM, carries neither the arm64 set nor the
-    /// module (build.rs).
-    #[cfg(windows)]
-    #[test]
-    fn a_reims_ctl_for_windows_carries_no_arm64_guest() {
-        assert!(super::SET_ARM64E.is_none());
-        assert!(AMBROSIA_MODULE.is_none());
-    }
-
     /// The module build.rs built is an aarch64 ELF static PIE, the module format Ambrosia loads:
-    /// a checkout whose clang can't build it fails here, not at an arm64 VM's start.
-    #[cfg(not(windows))]
+    /// a checkout whose clang can't build it fails here, not at an arm64 VM's start. Every host
+    /// that runs reims-ctl runs arm64 VMs, Windows among them, so every reims-ctl carries it.
     #[test]
     fn the_module_is_built() {
         let elf = AMBROSIA_MODULE.expect(
@@ -861,7 +851,6 @@ mod tests {
     /// config-bundle` makes of them: the same files, in the same order, with the same bytes, and
     /// a config.plist of the same values (tools/stage-config.py writes it, with Python's plist
     /// writer).
-    #[cfg(not(windows))]
     #[test]
     fn the_embedded_bundle_is_the_makefiles() {
         let set = super::SET_ARM64E.expect("guest/prebuilt-arm64e/set.toml");

@@ -1474,10 +1474,10 @@ mod tests {
         crate::runtime::preflight(&saved, mac).unwrap();
     }
 
-    /// On Linux on x86-64, whose default is an x86-64 VM, an IPSW makes an arm64 one, which
-    /// runs there on TCG.
+    /// On Linux and Windows on x86-64, whose default is an x86-64 VM, an IPSW makes an arm64 one,
+    /// which runs there on TCG.
     #[test]
-    fn an_ipsw_makes_an_arm64_vm_on_x86_64_linux() {
+    fn an_ipsw_makes_an_arm64_vm_on_x86_64_linux_and_windows() {
         let env = crate::testenv::Env::new("create-arm64-x86");
         let cancel = std::sync::atomic::AtomicBool::new(false);
         let linux = Host {
@@ -1500,8 +1500,8 @@ mod tests {
         let mut spec = arm64_spec(&env);
         spec.name = "w".into();
         spec.dir = Some(env.root.join("vms/w"));
-        let e = create_with(spec, windows, &mut |_| {}, &Fake::Succeeds, &cancel).unwrap_err();
-        assert_eq!(e.to_string(), crate::host::UNSUPPORTED);
+        let vm = create_with(spec, windows, &mut |_| {}, &Fake::Succeeds, &cancel).unwrap();
+        assert_eq!(vm.config.profile, Profile::VmappleArm64);
     }
 
     /// A failed or stopped restore leaves no VM: its directory goes, with what the restore wrote,
@@ -1670,7 +1670,7 @@ mod tests {
             ..arm64_spec(&env)
         });
         assert!(e.contains("not an existing one"), "{e}");
-        // An IPSW makes no x86-64 VM, and a Windows host runs no arm64 one.
+        // An IPSW makes no x86-64 VM, and an Intel Mac runs no arm64 one.
         let x86 = Host {
             os: crate::host::Os::Linux,
             arch: crate::host::Arch::X86_64,
@@ -1683,13 +1683,19 @@ mod tests {
             .unwrap_err()
             .to_string();
         assert!(e.starts_with("an IPSW makes an arm64 VM"), "{e}");
-        let win = Host {
-            os: crate::host::Os::Windows,
+        let intel_mac = Host {
+            os: crate::host::Os::Mac,
             arch: crate::host::Arch::X86_64,
         };
-        let e = create_with(arm64_spec(&env), win, &mut |_| {}, &Fake::Succeeds, &cancel)
-            .unwrap_err()
-            .to_string();
+        let e = create_with(
+            arm64_spec(&env),
+            intel_mac,
+            &mut |_| {},
+            &Fake::Succeeds,
+            &cancel,
+        )
+        .unwrap_err()
+        .to_string();
         assert_eq!(e, crate::host::UNSUPPORTED);
         assert!(!dir.exists());
     }
