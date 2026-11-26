@@ -530,9 +530,7 @@ impl Files {
             if name == EACS_DISK && !p.exists() {
                 continue;
             }
-            File::open(&p)
-                .and_then(|f| f.sync_all())
-                .with_context(|| format!("flush {}", p.display()))?;
+            flush(&p).with_context(|| format!("flush {}", p.display()))?;
         }
         // The machine identifier goes last; a failed move takes back those made before it.
         let mut moved = Vec::new();
@@ -580,6 +578,13 @@ impl Files {
             let _ = std::fs::remove_file(self.part(name));
         }
     }
+}
+
+/// Writes the file at `p` through to its disk. It is opened for writing, since Windows flushes
+/// only through a handle that may write (FlushFileBuffers needs GENERIC_WRITE, and refuses a
+/// read-only one with "Access is denied"), where Unix's fsync takes a read-only descriptor too.
+fn flush(p: &Path) -> std::io::Result<()> {
+    OpenOptions::new().write(true).open(p)?.sync_all()
 }
 
 /// Makes `to` a clone of `from` that shares its blocks, where the file system makes one: APFS
@@ -759,9 +764,7 @@ fn start_again(dir: &Path) -> Result<()> {
         let f = File::open(&pre).with_context(|| format!("open {}", pre.display()))?;
         copy_sparse(&f, 0, f.metadata()?.len(), &part, 0)?;
     }
-    File::open(&part)
-        .and_then(|f| f.sync_all())
-        .with_context(|| format!("flush {}", part.display()))?;
+    flush(&part).with_context(|| format!("flush {}", part.display()))?;
     std::fs::rename(&part, dir.join(DISK)).context("move the restored disk back into place")?;
     let restored = std::fs::read(dir.join(EACS_AUX))
         .with_context(|| format!("read {}", dir.join(EACS_AUX).display()))?;
@@ -784,7 +787,7 @@ fn put_aux(dir: &Path, trimmed: &[u8]) -> Result<()> {
         let p = dir.join(name);
         let tmp = dir.join(format!("{name}.part"));
         std::fs::write(&tmp, bytes).with_context(|| format!("write {}", tmp.display()))?;
-        File::open(&tmp)?.sync_all()?;
+        flush(&tmp).with_context(|| format!("flush {}", tmp.display()))?;
         std::fs::rename(&tmp, &p).with_context(|| format!("move {} into place", p.display()))?;
     }
     Ok(())
@@ -808,6 +811,19 @@ mod tests {
         let p = std::env::temp_dir().join(format!("reims-restore-test-{hex}"));
         std::fs::create_dir(&p).unwrap();
         p
+    }
+
+    /// A file written and closed is flushed by its path, as a restore's finish flushes its disks,
+    /// on Windows too, whose FlushFileBuffers refuses a read-only handle; a missing one fails.
+    #[test]
+    fn a_closed_file_is_flushed_by_its_path() {
+        let d = temp_dir();
+        let p = d.join("disk.img.part");
+        std::fs::write(&p, b"restored").unwrap();
+        flush(&p).unwrap();
+        assert_eq!(std::fs::read(&p).unwrap(), b"restored");
+        assert!(flush(&d.join("missing")).is_err());
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
